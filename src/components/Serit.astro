@@ -1,0 +1,9 @@
+---
+// Alt bilginin üstündeki taş baskı şeridi
+const sira = ['gunes', 'dal', 'kozalak', 'kantaron'];
+---
+<div class="serit" aria-hidden="true" data-gir>
+  <div class="serit-ic">
+    {Array.from({ length: 48 }, (_, i) => <svg viewBox="0 0 100 100" style={`--i:${i}`}><use href={`#m-${sira[i % 4]}`} /></svg>)}
+  </div>
+</div>

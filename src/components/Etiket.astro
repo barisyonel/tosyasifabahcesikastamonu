@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import sabun from '../assets/urunler/28372809.jpg';
+import sampuan from '../assets/kati-sampuan.jpg';
+import topu from '../assets/urunler/44568957.jpg';
+import kantaron from '../assets/kantaron.jpg';
+import karahindiba from '../assets/karahindiba.jpg';
+// Bilgilerin tamamı işletmenin kendi Instagram anlatımlarından alınmıştır.
+const urunler = [
+  { id: 'sabun', ad: 'El yapımı sabun', foto: sabun, alt: 'Üzerinde kuru bitki parçaları görünen kalıp sabunlar',
+    ne: 'İçindeki kuru bitki parçalarını görebildiğiniz kalıp sabun.', nasil: 'Elle dökülür, elle kesilir. Her kalıp küçük partiden çıkar.', kullanim: 'Yanına Tosya işi el dokuması kese, bakır tas ve sıcak su yakışır.' },
+  { id: 'sampuan', ad: 'Katı şampuan', foto: sampuan, alt: 'Ahşap kasada Şifa Bahçesi etiketli katı şampuan kalıpları',
+    ne: 'Şampuanın su ve dolgu malzemesi kullanılmadan elde edilen hali.', nasil: 'Bitkisel içeriklerle hazırlanır. Elde basılır, şekil aldıktan sonra kuruması beklenir.', kullanim: 'Islak saça birkaç kez sürün. Köpürünce normal şampuan gibi yıkayın.' },
+  { id: 'kantaron', ad: 'Sarı kantaron', foto: kantaron, alt: 'Sarı kantaron çiçekleri',
+    ne: 'Haziranda çayırları sarıya boyayan Hypericum perforatum.', nasil: "Tosya'da, çiçeklenme döneminde, çiçekli üst kısımlarından toplanır.", kullanim: 'Dükkânda hem yağı hem kurutulmuş bitki çayı var.' },
+  { id: 'karahindiba', ad: 'Karahindiba', foto: karahindiba, alt: 'Karahindibanın sarı çiçeği ve beyaz tohum topu',
+    ne: 'Çocukken tohumlarını üflediğimiz kır çiçeği, Taraxacum officinale.', nasil: 'Mevsiminde toplanır, ayıklanır, kurutulur ve sade bir şekilde paketlenir.', kullanim: "Genç yaprakları Anadolu'da salataya ve ot yemeğine girer." },
+  { id: 'topu', ad: 'El ve ayak bakım topu', foto: topu, alt: 'İçinde çiçek yaprakları görünen beyaz banyo topu',
+    ne: 'Suda köpüren, el, ayak ve banyo için bakım topu.', nasil: 'İçine kurutulmuş çiçek yaprağı katılır.', kullanim: 'Ilık suya bırakın. Ellerinizi ya da ayaklarınızı birkaç dakika bu suda tutun.' },
+];
+---
+<div class="etiketler" data-etiketler>
+  <div class="secim" data-secim>
+    {urunler.map((u) => <a href={`#e-${u.id}`} id={`s-${u.id}`}>{u.ad}</a>)}
+  </div>
+  <div class="paneller">
+    {urunler.map((u) => (
+      <div class="etiket" id={`e-${u.id}`}>
+        <Image src={u.foto} alt={u.alt} widths={[Math.min(360, u.foto.width), u.foto.width]} sizes="(max-width: 560px) 90vw, 400px" />
+        <div class="etiket-yazi">
+          <h3>{u.ad}</h3>
+          <dl>
+            <div><dt>Nedir?</dt><dd>{u.ne}</dd></div>
+            <div><dt>Nasıl hazırlanır?</dt><dd>{u.nasil}</dd></div>
+            <div><dt>Bilmeniz gereken</dt><dd>{u.kullanim}</dd></div>
+          </dl>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+<script>
+  // JS yoksa bütün etiketler alt alta okunur; JS varsa sekmeye dönüşür.
+  for (const kok of document.querySelectorAll<HTMLElement>('[data-etiketler]')) {
+    const liste = kok.querySelector<HTMLElement>('[data-secim]')!;
+    const sekmeler = [...liste.querySelectorAll<HTMLAnchorElement>('a')];
+    const paneller = sekmeler.map((s) => document.getElementById(s.hash.slice(1))!);
+    kok.classList.add('hazir');
+    liste.setAttribute('role', 'tablist');
+    liste.setAttribute('aria-label', 'Ürünler');
+    const sec = (n: number, odak = false) => {
+      sekmeler.forEach((s, i) => {
+        s.setAttribute('aria-selected', String(i === n));
+        s.tabIndex = i === n ? 0 : -1;
+        paneller[i].hidden = i !== n;
+      });
+      if (odak) sekmeler[n].focus();
+    };
+    sekmeler.forEach((s, i) => {
+      s.setAttribute('role', 'tab');
+      s.setAttribute('aria-controls', paneller[i].id);
+      paneller[i].setAttribute('role', 'tabpanel');
+      paneller[i].setAttribute('aria-labelledby', s.id);
+      s.addEventListener('click', (e) => { e.preventDefault(); sec(i); });
+      s.addEventListener('keydown', (e) => {
+        const son = sekmeler.length - 1;
+        const hedef = { ArrowDown: i === son ? 0 : i + 1, ArrowRight: i === son ? 0 : i + 1, ArrowUp: i ? i - 1 : son, ArrowLeft: i ? i - 1 : son, Home: 0, End: son, ' ': i }[e.key];
+        if (hedef === undefined) return;
+        e.preventDefault();
+        sec(hedef, true);
+      });
+    });
+    sec(Math.max(0, sekmeler.findIndex((s) => s.hash === location.hash)));
+  }
+</script>

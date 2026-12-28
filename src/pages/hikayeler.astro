@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import Sayfa from '../layouts/Sayfa.astro';
+import vadi from '../assets/vadi.jpg';
+import tas from '../assets/tas-baski.jpg';
+import bakir from '../assets/bakir.jpg';
+import kantaron from '../assets/kantaron.jpg';
+import karahindiba from '../assets/karahindiba.jpg';
+import { isletme } from '../isletme';
+const ig = (k: string) => `https://www.instagram.com/tosyasifabahcesi/p/${k}/`;
+const kastamonu = [
+  { ad: 'Bu topraklar neden bu kadar bereketli?', foto: vadi, alt: 'Ilgaz ile Küre Dağları arasında yeşil bir vadi ve köy', url: ig('Da0J2XmCAZC'), p: ['Ilgaz ile Küre Dağları arasındaki mikroklima, aromatik bitkiler için Türkiye\'nin özel köşelerinden birini yaratıyor. Ürünlerimizin hikâyesi kavanozda değil, bu vadide başlıyor.'] },
+  { ad: 'Taş baskı', foto: tas, alt: 'Bir elin ahşap kalıpla beyaz beze siyah motif bastığı an', url: ig('Dd_XawQiL8m'), p: ['Ihlamur ağacına oyulan motif boyaya batırılıyor ve beyaz beze tek tek basılıyor. Adını taştan almıyor; yıllarca boyaya batırılan kalıplar taş gibi göründüğü için böyle anılıyor. 2019\'dan bu yana coğrafi işaretli.', 'Bu sitedeki desenleri de taş baskı motiflerinden yola çıkarak çizdik.'] },
+  { ad: 'Bakırcılık', foto: bakir, alt: 'Bir ustanın çekiçle bakır tepsiyi dövdüğü an', url: ig('DdszF7yiGfG'), p: ['Çarşıdaki eski ustalar plaka bakırı ocakta ısıtıp çekiçle şekillendirmeye devam ediyor. Eskiden çeşmelerde ve hamamlarda ortak kullanılan eşyalar çoğunlukla bakırdandı. Bazı çeşmelerde asılı duran bakır tas hâlâ gelen geçenin ortak bardağı.'] },
+];
+const bitkiler = [
+  { ad: 'Sarı kantaron', latin: 'Hypericum perforatum', foto: kantaron, alt: 'Sarı kantaron çiçekleri', url: ig('Dd0jXdGiNkf'), p: ['Haziran geldiğinde yol kenarlarını, çayırları ve taşlık yamaçları sarıya boyar. Bir zamanlar Anadolu\'da neredeyse her evde, kızıl rengiyle bilinen bir şişe kantaron yağı olurdu.', 'Bir yaprağını ışığa tutun: yüzeyindeki minik saydam noktalar, Latince adındaki "perforatum" kelimesini açıklar.'] },
+  { ad: 'Karahindiba', latin: 'Taraxacum officinale', foto: karahindiba, alt: 'Karahindibanın sarı çiçeği ve beyaz tohum topu', url: ig('DeMV0mlk1Z_'), p: ['Onu çocukken üflediğimiz beyaz toptan tanırız. Bahar geldiğinde çayırlarda ilk sarıyı veren de odur. İngilizce adı, "aslan dişi" anlamına gelen Fransızca bir ifadeden gelir; dişli yapraklarına bakınca nedeni anlaşılır.', 'Anadolu\'da kimi yerde sadece bir kır çiçeği, kimi yerde genç yapraklarıyla salataya giren mevsimlik bir lezzet.'] },
+];
+---
+<Sayfa baslik="Hikâyeler | Tosya Şifa Bahçesi" aciklama="Kastamonu'nun taş baskısı, bakırcılığı ve bereketli vadisi; sarı kantaron ve karahindibanın hikâyesi.">
+  <section class="sayfa-bas"><h1>Tosya'dan hikâyeler</h1><p>Vadimizin, zanaatlarımızın ve bitkilerimizin hikâyeleri.</p></section>
+  <section class="bolum">
+    <div class="bolum-bas"><h2>Kastamonu serisi</h2></div>
+    <div class="hikaye-dizi">
+      {kastamonu.map((h) => (
+        <article class="hikaye">
+          <Image src={h.foto} alt={h.alt} widths={[512]} sizes="(max-width: 860px) 100vw, 512px" />
+          <div><h3>{h.ad}</h3>{h.p.map((x) => <p>{x}</p>)}<a class="bag" href={h.url} target="_blank" rel="noopener noreferrer">Instagram'da devamını oku<span class="gizli">: {h.ad}</span></a></div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="bolum acik">
+      <div class="bolum-bas"><h2>Bitki kütüphanesi</h2></div>
+      <div class="kitaplik">
+        {bitkiler.map((b) => (
+          <article>
+            <Image src={b.foto} alt={b.alt} widths={[b.foto.width]} sizes="285px" />
+            <h3>{b.ad}</h3><p class="latin" lang="la">{b.latin}</p>
+            {b.p.map((x) => <p>{x}</p>)}
+            <a class="bag" href={b.url} target="_blank" rel="noopener noreferrer">Instagram'da devamını oku<span class="gizli">: {b.ad}</span></a>
+          </article>
+        ))}
+      </div>
+      <p>Diğer bitkiler için <a href={isletme.instagram} target="_blank" rel="noopener noreferrer">Instagram hesabımıza</a> bakın.</p>
+  </section>
+</Sayfa>

@@ -1,0 +1,16 @@
+---
+import Sayfa from '../layouts/Sayfa.astro';
+import { isletme } from '../isletme';
+---
+<Sayfa baslik="Gizlilik | Tosya Şifa Bahçesi" aciklama="Bu sitenin kişisel verilerle ilgili uygulaması.">
+  <section class="sayfa-bas"><h1>Gizlilik</h1></section>
+  <section class="bolum yazi tek">
+    <p>Bu sitede form, üyelik, çerez ve ziyaretçi takip aracı yok. Siteyi gezerken sizden kişisel bilgi istemiyoruz.</p>
+    <p>Siteyi barındıran sunucu, güvenlik ve işletim için IP adresi gibi teknik kayıtları kısa süreli tutabilir.</p>
+    <h2>Bizi aradığınızda veya yazdığınızda</h2>
+    <p>Telefonla, e-postayla veya Instagram'dan paylaştığınız bilgileri yalnızca size yanıt vermek için kullanırız.</p>
+    <h2>Diğer siteler</h2>
+    <p>Online mağaza Shopier'de, haritalar Google'da, mesajlaşma Instagram'dadır. Bu bağlantılara tıkladığınızda o sitelerin kendi gizlilik koşulları geçerlidir.</p>
+    <p>Verilerinizle ilgili sorularınız için <a href={`mailto:${isletme.eposta}`}>{isletme.eposta}</a> adresine yazın.</p>
+  </section>
+</Sayfa>

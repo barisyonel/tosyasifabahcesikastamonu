@@ -1,0 +1,57 @@
+---
+// Kastamonu taş baskı desenlerinden çizilmiş motifler (tek renk, currentColor)
+const yapraklar = [18, 34, 50, 66];
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="baski" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="2.6" />
+    </filter>
+    <mask id="kafes" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff" />
+      <g stroke="#000" stroke-width="3">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path d={`M${-30 + i * 16} 0 L${30 + i * 16} 90 M${130 - i * 16} 0 L${70 - i * 16} 90`} />)}
+      </g>
+    </mask>
+    <symbol id="m-gunes" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor">
+        <circle cx="50" cy="50" r="45" stroke-width="7" stroke-dasharray="5 4.42" />
+        <circle cx="50" cy="50" r="37" stroke-width="7" />
+        <circle cx="50" cy="50" r="24" stroke-width="6" />
+        <circle cx="50" cy="50" r="13" stroke-width="5" />
+      </g>
+      <circle cx="50" cy="50" r="5" fill="currentColor" />
+    </symbol>
+    <symbol id="m-kozalak" viewBox="0 0 100 100">
+      <path d="M50 8C74 20 84 38 78 56C73 70 62 76 50 77C38 76 27 70 22 56C16 38 26 20 50 8Z" fill="none" stroke="currentColor" stroke-width="9" stroke-dasharray="4.5 4.5" />
+      <path d="M50 12C70 23 79 39 74 54C70 67 60 72 50 73C40 72 30 67 26 54C21 39 30 23 50 12Z" fill="currentColor" mask="url(#kafes)" />
+      <path d="M46 74h8v24h-8zM30 86h40v5H30z" fill="currentColor" />
+    </symbol>
+    <symbol id="m-dal" viewBox="0 0 100 100">
+      <path d="M50 98V12" stroke="currentColor" stroke-width="5" />
+      <g fill="currentColor">
+        {yapraklar.map((y) => (
+          <Fragment>
+            <path d={`M50 ${y + 16}C36 ${y + 15} 26 ${y + 6} 20 ${y - 6}C36 ${y - 6} 46 ${y + 2} 50 ${y + 16}Z`} />
+            <path d={`M50 ${y + 16}C64 ${y + 15} 74 ${y + 6} 80 ${y - 6}C64 ${y - 6} 54 ${y + 2} 50 ${y + 16}Z`} />
+          </Fragment>
+        ))}
+        <circle cx="50" cy="8" r="6" />
+        <circle cx="12" cy="30" r="4.5" /><circle cx="88" cy="30" r="4.5" />
+        <circle cx="12" cy="62" r="4.5" /><circle cx="88" cy="62" r="4.5" />
+      </g>
+    </symbol>
+    <symbol id="m-kantaron" viewBox="0 0 100 100">
+      {[0, 72, 144, 216, 288].map((a) => (
+        <g transform={`rotate(${a} 50 50)`}>
+          <path d="M50 42C36 32 34 14 50 2C66 14 64 32 50 42Z" fill="currentColor" />
+          <path d="M50 30V13" stroke="var(--zemin)" stroke-width="3" />
+          <path d="M50 40L73 18" transform="rotate(-10 50 50)" stroke="currentColor" stroke-width="2.6" />
+          <circle cx="71" cy="16" r="3.4" fill="currentColor" />
+        </g>
+      ))}
+      <circle cx="50" cy="50" r="7" fill="currentColor" />
+    </symbol>
+  </defs>
+</svg>

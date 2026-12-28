@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Serit from './Serit.astro';
+import { isletme, harita, yapimci } from '../isletme';
+import { gruplar } from '../urunler';
+const yil = new Date().getFullYear();
+---
+<footer class="alt">
+  <Serit />
+  <div class="alt-ic">
+    <div class="alt-kolonlar">
+      <div class="alt-kimlik">
+        <Image src={logo} alt="" width={72} height={72} />
+        <strong>{isletme.ad}</strong>
+        <p>{isletme.slogan}.</p>
+        <a href={isletme.telefonLink}>{isletme.telefon}</a><br />
+        <a href={`mailto:${isletme.eposta}`}>{isletme.eposta}</a>
+      </div>
+      <section class="alt-dukkan" aria-labelledby="alt-dukkan">
+        <h2 id="alt-dukkan">Dükkânlarımız</h2>
+        <div>
+          {isletme.dukkanlar.map((d) => (
+            <address>
+              {d.cadde}<br />{d.mahalle}<br />{d.ilce}<br />
+              <a href={harita(d)} target="_blank" rel="noopener noreferrer">Haritada aç<span class="gizli">: {d.cadde}</span></a>
+            </address>
+          ))}
+        </div>
+      </section>
+      <nav aria-labelledby="alt-urun">
+        <h2 id="alt-urun">Ürünler</h2>
+        <ul>{gruplar.map((g) => <li><a href={`/urunler#${g.id}`}>{g.kisa}</a></li>)}</ul>
+      </nav>
+      <nav aria-labelledby="alt-site">
+        <h2 id="alt-site">Kurumsal</h2>
+        <ul>
+          <li><a href="/hakkimizda">Hakkımızda</a></li>
+          <li><a href="/hikayeler">Hikâyeler</a></li>
+          <li><a href="/iletisim">İletişim</a></li>
+          <li><a href="/gizlilik">Gizlilik</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="alt-takip">
+        <h2 id="alt-takip">Bizi bulun</h2>
+        <ul>
+          <li><a href={isletme.magaza} target="_blank" rel="noopener noreferrer">Shopier mağazası</a></li>
+          <li><a href={isletme.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href={isletme.mesaj} target="_blank" rel="noopener noreferrer">Mesaj gönder</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="alt-son">
+      <p>Bitkisel ürünler ilaç değildir; sağlık sorunlarınızda hekiminize danışınız. Hamilelik, emzirme döneminde veya düzenli ilaç kullanıyorsanız tüketmeden önce hekiminize danışınız. Ürün ve kampanya görselleri, gerçek fotoğraflar örnek alınarak yapay zekâ ile hazırlanmıştır.</p>
+      <p class="alt-hak">© {yil} {isletme.ad}<br /><a class="yapimci" href={yapimci.adres} target="_blank" rel="noopener">{yapimci.ad}</a></p>
+    </div>
+  </div>
+</footer>

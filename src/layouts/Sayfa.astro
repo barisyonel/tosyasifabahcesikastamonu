@@ -1,0 +1,60 @@
+---
+import '@fontsource/vollkorn/latin-600.css';
+import '@fontsource/vollkorn/latin-ext-600.css';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-ext-400.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/alegreya-sans/latin-ext-700.css';
+import '../styles/site.css';
+import Ust from '../components/Ust.astro';
+import Alt from '../components/Alt.astro';
+import Motifler from '../components/Motifler.astro';
+import { isletme } from '../isletme';
+
+const { baslik, aciklama, noindex = false } = Astro.props;
+const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const og = Astro.site ? new URL('/og.jpg', Astro.site).href : '/og.jpg';
+const sema = {
+  '@context': 'https://schema.org',
+  '@graph': isletme.dukkanlar.map((d) => ({
+    '@type': 'Store',
+    name: isletme.ad,
+    slogan: isletme.slogan,
+    telephone: '+905456021052',
+    email: isletme.eposta,
+    ...(Astro.site ? { url: Astro.site.href, image: og } : {}),
+    address: { '@type': 'PostalAddress', streetAddress: `${d.mahalle}, ${d.cadde}`, addressLocality: 'Tosya', addressRegion: 'Kastamonu', addressCountry: 'TR' },
+    sameAs: [isletme.instagram, isletme.magaza],
+  })),
+};
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{baslik}</title>
+    <meta name="description" content={aciklama} />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    {kanonik && <link rel="canonical" href={kanonik} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content={isletme.ad} />
+    <meta property="og:title" content={baslik} />
+    <meta property="og:description" content={aciklama} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(sema)} />
+  </head>
+  <body>
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+    <Motifler />
+    <Ust />
+    <main id="icerik"><slot /></main>
+    <Alt />
+    <script src="../scripts/hareket.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import Sayfa from '../layouts/Sayfa.astro';
+import Etiket from '../components/Etiket.astro';
+import Giris from '../components/Giris.astro';
+import Raf from '../components/Raf.astro';
+import dukkan from '../assets/dukkan.jpg';
+import zeynep from '../assets/zeynep.jpg';
+import vadi from '../assets/vadi.jpg';
+import tas from '../assets/tas-baski.jpg';
+import bakir from '../assets/bakir.jpg';
+import { isletme } from '../isletme';
+import { gruplar, foto } from '../urunler';
+
+const hikayeler = [
+  { f: vadi, alt: 'Ilgaz ile Küre Dağları arasında bir köy', ad: 'Bereketli vadi', p: 'Ilgaz ile Küre Dağları arasındaki mikroklima.' },
+  { f: tas, alt: 'Ahşap kalıpla beze motif basan bir el', ad: 'Taş baskı', p: 'Ihlamur kalıpla beze tek tek basılan motifler.' },
+  { f: bakir, alt: 'Bakır tepsiyi çekiçle döven bir usta', ad: 'Bakırcılık', p: 'Ocakta ısıtılıp çekiçle şekillenen bakır.' },
+];
+---
+<Sayfa baslik="Tosya Şifa Bahçesi | Ne aldığınızı bilin" aciklama="Tosya, Kastamonu'da kurutulmuş bitkiler, bitki çayları, uçucu ve sabit yağlar, el yapımı sabunlar, hidrosoller, sirkeler ve yöresel lezzetler.">
+  <Giris />
+
+  <section class="bolum">
+    <div class="bolum-bas"><h2>Ürün grupları</h2><a class="bag" href="/urunler">Bütün ürünler</a></div>
+    <ul class="kategoriler" data-gir>
+      {gruplar.map((g) => (
+        <li><a href={`/urunler#${g.id}`}>
+          <Image src={foto(g.kapak)} alt="" width={640} height={800} fit="cover" widths={[320, 480, 640]} sizes="(max-width: 860px) 46vw, 18vw" />
+          <h3>{g.kisa}</h3>
+          <p>{g.metin}</p>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bolum ikili kurucu">
+    <Image src={zeynep} alt="Tosya Şifa Bahçesi'nin sahibi Zeynep, dükkândaki rafların önünde" widths={[360, 640]} sizes="(max-width: 860px) 92vw, 36vw" />
+    <div>
+      <blockquote><p class="murekkep-yazi">Aklımda tek bir şey vardı: Doğayı olduğu gibi, en saf haliyle paylaşmak.</p></blockquote>
+      <p class="imza">Zeynep, Tosya Şifa Bahçesi'nin sahibi</p>
+      <a class="bag" href="/hakkimizda">Hikâyemizi okuyun</a>
+    </div>
+  </section>
+
+  <section class="raf-bolum">
+    <div class="bolum-bas"><div><h2>Dükkândaki raf</h2><p>Boyları gerçeğe yakın dizdik. Merak ettiğinizi raftan alın.</p></div><a class="bag" href="/urunler">Bütün ürünler</a></div>
+    <Raf />
+  </section>
+
+  <section class="bolum">
+    <div class="bolum-bas"><div><h2>Etiketi okuyun</h2><p>Bir ürün seçin. Ne olduğunu, nasıl hazırlandığını ve nasıl kullanıldığını yazdık.</p></div></div>
+    <Etiket />
+  </section>
+
+  <section class="bolum acik">
+    <div class="bolum-bas"><h2>Tosya'dan hikâyeler</h2><a class="bag" href="/hikayeler">Hikâyeleri okuyun</a></div>
+    <ul class="uclu" data-gir>
+      {hikayeler.map((h) => <li><Image src={h.f} alt={h.alt} widths={[512]} sizes="(max-width: 860px) 92vw, 30vw" /><h3>{h.ad}</h3><p>{h.p}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="danis fotolu">
+    <div>
+      <h2>Kararsızsanız birlikte seçelim</h2>
+      <p>Cilt ve saç bakımında herkese aynı ürün uymaz. Önce cildinizi konuşuyoruz, sonra size uygun olanları seçiyoruz.</p>
+      <div class="dugmeler">
+        <a class="dugme" href={isletme.telefonLink}>{isletme.telefon} numarasını ara</a>
+        <a class="dugme cizgili" href={isletme.mesaj} target="_blank" rel="noopener noreferrer">Instagram'dan yaz</a>
+      </div>
+    </div>
+    <Image src={dukkan} alt="Tosya Şifa Bahçesi dükkânı: bitki paketleriyle dolu raflar, önde zeytinyağı şişeleri" widths={[480, 760, 1125]} sizes="(max-width: 860px) 100vw, 40vw" />
+  </section>
+</Sayfa>

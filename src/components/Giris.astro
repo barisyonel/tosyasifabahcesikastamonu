@@ -1,0 +1,99 @@
+---
+// Açılış vitrini. Kampanya metinlerini buradan değiştirin; indirim ya da süreli teklif yoksa yazmayın.
+import { Image } from 'astro:assets';
+import acilis from '../assets/acilis.jpg';
+import kis from '../assets/kampanya/kis.jpg';
+import hediye from '../assets/kampanya/hediye.jpg';
+import hamam from '../assets/kampanya/hamam.jpg';
+const slaytlar = [
+  { id: 'bahce', sekme: 'Dükkân', motif: 'kantaron', baslik: 'Ne aldığınızı bilin.', metin: "Raflarımızdaki her şeyin ne olduğunu ve nereden geldiğini söyleyebiliyoruz. Bitkiler, yağlar, sabunlar ve sirkeler Tosya'daki dükkânımızda.", dugme: 'Ürünleri incele', adres: '/urunler', ikinci: true, foto: acilis, alt: 'Karabaş otu paketi, gül hidrosolü, andız pekmezi ve lavantalı sabun' },
+  { id: 'kis', sekme: 'Kış sofrası', motif: 'gunes', baslik: 'Kış sofrasına çay, bal ve pekmez', metin: 'Çörek otlu bal, andız pekmezi ve kurutulmuş çiçekler aynı rafta. Demliği siz koyun, gerisi bizde.', dugme: 'Yöresel lezzetler', adres: '/urunler#mutfak', foto: kis, alt: 'Koyu yeşil duvar önünde bir bardak bitki çayı, çörek otlu bal ve andız pekmezi' },
+  { id: 'hediye', sekme: 'Hediye', motif: 'dal', baslik: "Hediyeniz Tosya'dan gitsin", metin: 'Aromaterapi sepeti, lavanta kesesi ve kurumlara özel hediyelik sabunlar.', dugme: 'Hediyeliklere bak', adres: '/urunler#ev', foto: hediye, alt: 'Tülle sarılmış hediye sepeti, mor kurdeleli lavanta kesesi ve lavanta bağlı sabun' },
+  { id: 'hamam', sekme: 'Hamam', motif: 'kozalak', baslik: 'Hamam keyfi eve gelsin', metin: 'Lavanta, defne, zeytinyağı ve keçi sütü. Sabunlarımızı elle döküp elle kesiyoruz.', dugme: 'Sabunlara bak', adres: '/urunler#bakim', foto: hamam, alt: 'Mermer üzerinde bakır tas, peştemal, lavanta ve defne sabunları' },
+];
+---
+<section class="giris" data-giris aria-label="Öne çıkanlar">
+  <div class="slaytlar">
+    {slaytlar.map((s, i) => {
+      const Baslik = i ? 'h2' : 'h1';
+      return (
+        <div class={`slayt s-${s.id}`} data-slayt hidden={i > 0}>
+          <div class="slayt-foto"><Image src={s.foto} alt={s.alt} widths={i ? [700, 1100, 1856] : [480, 800, 1200]} sizes={i ? '(max-width: 860px) 180vw, 100vw' : '(max-width: 860px) 92vw, 46vw'} loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'low' : 'high'} /></div>
+          <div class="slayt-metin">
+            <svg class="muhur" viewBox="0 0 100 100" aria-hidden="true"><use href={`#m-${s.motif}`} /></svg>
+            <Baslik>{s.baslik}</Baslik>
+            <p>{s.metin}</p>
+            <div class="dugmeler">
+              <a class="dugme" href={s.adres}>{s.dugme}</a>
+              {s.ikinci && <a class="dugme cizgili" href="/iletisim">Dükkânın yeri</a>}
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <div class="slayt-secim" data-secim hidden>
+    {slaytlar.map((s, i) => <button type="button" data-git={i}><span>{s.sekme}</span></button>)}
+    <button type="button" class="durdur" data-durdur aria-label="Geçişi durdur"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-dur" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="i-oynat" d="M8 5l11 7-11 7z" /></svg></button>
+  </div>
+</section>
+<script>
+  // JS yoksa yalnızca ilk slayt görünür. Hareket azaltma açıksa kendiliğinden geçmez.
+  const kok = document.querySelector<HTMLElement>('[data-giris]')!;
+  const slaytlar = [...kok.querySelectorAll<HTMLElement>('[data-slayt]')];
+  const secim = kok.querySelector<HTMLElement>('[data-secim]')!;
+  const dugmeler = [...secim.querySelectorAll<HTMLButtonElement>('[data-git]')];
+  const durdur = secim.querySelector<HTMLButtonElement>('[data-durdur]')!;
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)');
+  const SURE = 7000;
+  let simdiki = 0, gecen = 0, son = 0, duruyor = sakin.matches, bekle = false;
+
+  const git = (n: number) => {
+    const eski = slaytlar[simdiki];
+    simdiki = (n + slaytlar.length) % slaytlar.length;
+    gecen = 0;
+    slaytlar.forEach((s) => s.classList.remove('gelen', 'giden'));
+    const yeni = slaytlar[simdiki];
+    if (yeni !== eski) {
+      yeni.classList.add('gelen');
+      eski.classList.add('giden');
+    }
+    slaytlar.forEach((s) => { s.hidden = s !== yeni && !(s === eski && !sakin.matches); s.inert = s !== yeni; });
+    dugmeler.forEach((d, i) => (i === simdiki ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    kok.dataset.koyu = String(yeni.classList.contains('s-kis'));
+  };
+  kok.addEventListener('animationend', (e) => {
+    if ((e.target as HTMLElement).classList.contains('gelen')) slaytlar.forEach((s) => { if (s.classList.contains('giden')) { s.hidden = true; s.classList.remove('giden'); } });
+  });
+  const yazDurum = () => {
+    kok.classList.toggle('duruyor', duruyor);
+    durdur.setAttribute('aria-label', duruyor ? 'Kendiliğinden geçişi başlat' : 'Geçişi durdur');
+  };
+  const adim = (t: number) => {
+    const dt = Math.min(100, t - (son || t));
+    son = t;
+    if (!duruyor && !bekle && !document.hidden) gecen += dt;
+    if (gecen > SURE) git(simdiki + 1);
+    secim.style.setProperty('--dolu', duruyor ? '1' : String(gecen / SURE));
+    requestAnimationFrame(adim);
+  };
+  dugmeler.forEach((d, i) => d.addEventListener('click', () => { duruyor = true; yazDurum(); if (i !== simdiki) git(i); }));
+  durdur.addEventListener('click', () => { duruyor = !duruyor; yazDurum(); });
+  kok.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') bekle = true; });
+  kok.addEventListener('pointerleave', () => { bekle = false; });
+  kok.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) bekle = true; });
+  kok.addEventListener('focusout', () => { bekle = false; });
+  // Parmakla kaydırma
+  let x0 = 0, y0 = 0;
+  kok.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  kok.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { duruyor = true; yazDurum(); git(simdiki + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+  secim.hidden = false;
+  // Sonraki görseller ilk boyamadan sonra insin
+  addEventListener('load', () => slaytlar.slice(1).forEach((s) => { s.querySelector('img')!.loading = 'eager'; }));
+  git(0);
+  yazDurum();
+  requestAnimationFrame(adim);
+</script>

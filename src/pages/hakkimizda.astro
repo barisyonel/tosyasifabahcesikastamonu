@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import Sayfa from '../layouts/Sayfa.astro';
+import zeynep from '../assets/zeynep.jpg';
+import baharatlar from '../assets/baharatlar.jpg';
+---
+<Sayfa baslik="Hakkımızda | Tosya Şifa Bahçesi" aciklama="Tosya Şifa Bahçesi'nin hikâyesi: Kastamonu'nun Tosya ilçesinde, ne sattığını bilen bir bitki dükkânı.">
+  <section class="sayfa-bas"><h1>Ne verdiğimizi biliyoruz</h1><p>Kastamonu'nun Tosya ilçesinde bir bitki dükkânıyız.</p></section>
+  <section class="bolum ikili">
+    <Image src={zeynep} alt="Zeynep, dükkândaki rafların önünde" widths={[360, 640]} sizes="(max-width: 860px) 100vw, 40vw" loading="eager" />
+    <div class="yazi">
+      <h2>Zeynep'in kararı</h2>
+      <blockquote>
+        <p>Sadeleşmeye, toprağın sesini duymaya ve şifalı bitkilerin kadim bilgisine geri dönmeye karar verdiğim o ilk günden beri aklımda tek bir şey vardı: Doğayı olduğu gibi, en saf haliyle paylaşmak.</p>
+        <p>Yılların birikimini ve üretim sürecinin perde arkasını Kastamonu'nun kalbinde, Tosya'da sizlerle buluşturuyorum.</p>
+      </blockquote>
+      <p class="imza">Zeynep, Tosya Şifa Bahçesi'nin sahibi</p>
+    </div>
+  </section>
+  <section class="bolum acik ikili ters">
+    <Image src={baharatlar} alt="Dükkânda askılara dizilmiş baharat ve tohum paketleri" widths={[480, 760, 1125]} sizes="(max-width: 860px) 100vw, 45vw" />
+    <div class="yazi">
+      <h2>Nasıl çalışıyoruz</h2>
+      <p>"Ne aldığınızı bilin" derken, raflarımızdaki her şeyin ne olduğunu ve nereden geldiğini söyleyebilmeyi kastediyoruz.</p>
+      <p>Karahindibayı mevsiminde, sarı kantaronu çiçeklenme döneminde topluyoruz. Sabunları elle döküp elle kesiyoruz. Partileri küçük tutuyoruz, çünkü adımızı verdiğimiz şeyin içinde ne olduğunu bilmek istiyoruz.</p>
+      <p>Etiketlerimizde iki isim görürsünüz: Şifa Bahçesi ve Botanicalzeze. İkisi de biziz.</p>
+      <p>Hangi ürünün size uygun olduğundan emin değilseniz sorun. Hangisini, hangi sırayla kullanacağınızı anlatırız.</p>
+      <a class="bag" href="/iletisim">Bize ulaşın</a>
+    </div>
+  </section>
+</Sayfa>

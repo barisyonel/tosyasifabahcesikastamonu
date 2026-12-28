@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import Sayfa from '../layouts/Sayfa.astro';
+import dukkan from '../assets/dukkan.jpg';
+import { isletme, harita } from '../isletme';
+---
+<Sayfa baslik="İletişim | Tosya Şifa Bahçesi" aciklama="Tosya Şifa Bahçesi'nin telefonu, e-postası ve Tosya, Kastamonu'daki dükkân adresleri.">
+  <section class="sayfa-bas">
+    <h1>Uğrayın, arayın, yazın</h1>
+    <a class="buyuk-tel" href={isletme.telefonLink}>{isletme.telefon}</a>
+  </section>
+  <section class="bolum ikili ters">
+    <Image src={dukkan} alt="Dükkânın içi: raflarda bitki paketleri, önde zeytinyağı şişeleri" widths={[480, 760, 1125]} sizes="(max-width: 860px) 100vw, 40vw" />
+    <div class="yazi">
+      <h2>Dükkânlarımız</h2>
+      {isletme.dukkanlar.map((d) => (
+        <address class="dukkan-adres">
+          <strong>{d.cadde}</strong><br />{d.mahalle}, {d.ilce}<br />
+          <a class="bag" href={harita(d)} target="_blank" rel="noopener noreferrer">Haritada aç<span class="gizli">: {d.cadde}</span></a>
+        </address>
+      ))}
+      <p>Şehir dışından geliyorsanız yola çıkmadan önce arayın, açık olduğumuz saatleri söyleyelim.</p>
+      <h2>Yazın</h2>
+      <p>Ürün seçerken yardım isterseniz <a href={isletme.mesaj} target="_blank" rel="noopener noreferrer">Instagram'dan mesaj</a> gönderin. Diğer konular için e-posta adresimiz <a href={`mailto:${isletme.eposta}`}>{isletme.eposta}</a>.</p>
+      <h2>Sipariş verin</h2>
+      <p>Online siparişleri <a href={isletme.magaza} target="_blank" rel="noopener noreferrer">Shopier mağazamızdan</a> alıyoruz.</p>
+    </div>
+  </section>
+</Sayfa>

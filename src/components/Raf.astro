@@ -1,0 +1,19 @@
+---
+// Dükkândaki raf: ürünler gerçek boy oranlarıyla ahşap rafa dizilir. boy = raftaki yükseklik (px, geniş ekranda)
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { urunler, adres } from '../urunler';
+const kirpik = import.meta.glob<{ default: ImageMetadata }>('../assets/raf/*.jpg', { eager: true });
+const dizi: [string, number][] = [['31263274', 340], ['28593511', 205], ['24580158', 300], ['28372995', 165], ['25917725', 325], ['24579456', 160], ['28372883', 245], ['24050704', 225]];
+const raftakiler = dizi.map(([id, boy]) => ({ boy, u: urunler.find((x) => x.id === id)!, f: kirpik[`../assets/raf/${id}.jpg`].default }));
+---
+<ul class="raf" tabindex="0" aria-label="Raftaki ürünler" data-gir>
+  {raftakiler.map(({ u, f, boy }, i) => (
+    <li style={`--boy:${boy};--oran:${f.width / f.height};--i:${i}`}>
+      <a href={adres(u.id)} target="_blank" rel="noopener noreferrer">
+        <span class="raf-urun"><Image src={f} alt="" widths={[200, 400, 600]} sizes={`${Math.round(boy * (f.width / f.height))}px`} /></span>
+        <span class="raf-etiket"><strong>{u.ad}</strong>{u.miktar && <span>{u.miktar}</span>}<span class="gizli">, Shopier'de aç</span></span>
+      </a>
+    </li>
+  ))}
+</ul>

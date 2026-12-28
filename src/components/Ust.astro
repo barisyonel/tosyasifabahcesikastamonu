@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { isletme, yapimci } from '../isletme';
+import { gruplar, foto } from '../urunler';
+const yol = Astro.url.pathname.replace(/\/$/, '') || '/';
+const simdi = (h: string) => (yol === h ? 'page' : undefined);
+const digerleri = [['/hakkimizda', 'Hakkımızda'], ['/hikayeler', 'Hikâyeler'], ['/iletisim', 'İletişim']];
+---
+<header class="ust" data-ust>
+  <div class="ust-ic">
+    <a class="marka" href="/" aria-current={simdi('/')}>
+      <Image src={logo} alt="" width={64} height={64} loading="eager" />
+      <span>Tosya<br />Şifa Bahçesi</span>
+    </a>
+
+    <nav class="genis" aria-label="Ana menü">
+      <details class="acilir" data-menu>
+        <summary class:list={{ secili: yol === '/urunler' }}>Ürünler<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></summary>
+        <div class="panel">
+          <div class="panel-ic">
+            <ul>
+              {gruplar.map((g) => (
+                <li><a href={`/urunler#${g.id}`}>
+                  <Image src={foto(g.kapak)} alt="" width={480} height={600} fit="cover" widths={[240, 320, 480]} sizes="18vw" />
+                  <strong>{g.kisa}</strong>
+                </a></li>
+              ))}
+            </ul>
+            <a class="bag" href="/urunler">Bütün ürünler</a>
+          </div>
+        </div>
+      </details>
+      {digerleri.map(([h, t]) => <a href={h} aria-current={simdi(h)}>{t}</a>)}
+    </nav>
+
+    <div class="ust-sag">
+      <a class="ust-tel" href={isletme.telefonLink} aria-label={`Ara: ${isletme.telefon}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 2a12 12 0 0 0 5.5 5.5L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></svg>
+        <span>{isletme.telefon}</span>
+      </a>
+      <a class="dugme ust-magaza" href={isletme.magaza} target="_blank" rel="noopener noreferrer">Online mağaza</a>
+      <details class="mobil" data-menu>
+        <summary><span class="cizgi" aria-hidden="true"></span><span class="mobil-ad">Menü</span></summary>
+        <nav class="mobil-panel" aria-label="Mobil menü">
+          <ul class="mobil-ana">
+            <li><a href="/urunler" aria-current={simdi('/urunler')}>Ürünler</a>
+              <ul>{gruplar.map((g) => <li><a href={`/urunler#${g.id}`}>{g.kisa}</a></li>)}</ul>
+            </li>
+            {digerleri.map(([h, t]) => <li><a href={h} aria-current={simdi(h)}>{t}</a></li>)}
+          </ul>
+          <div class="dugmeler">
+            <a class="dugme" href={isletme.magaza} target="_blank" rel="noopener noreferrer">Online mağazaya git</a>
+            <a class="dugme cizgili" href={isletme.telefonLink}>{isletme.telefon} numarasını ara</a>
+            <a class="yapimci" href={yapimci.adres} target="_blank" rel="noopener">{yapimci.ad}</a>
+          </div>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  // Menüler <details> ile JS olmadan da açılır; burada kapanma davranışı ve sayfa kilidi var.
+  const ust = document.querySelector<HTMLElement>('[data-ust]')!;
+  const menuler = [...ust.querySelectorAll<HTMLDetailsElement>('[data-menu]')];
+  const mobil = ust.querySelector<HTMLDetailsElement>('.mobil')!;
+  const kapat = (haric?: HTMLDetailsElement) => menuler.forEach((m) => { if (m !== haric) m.open = false; });
+  menuler.forEach((m) => {
+    m.addEventListener('toggle', () => {
+      if (m.open) kapat(m);
+      document.documentElement.classList.toggle('kilit', mobil.open);
+    });
+    m.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) m.open = false; });
+    m.addEventListener('focusout', (e) => {
+      const yeni = e.relatedTarget as Node | null;
+      if (yeni && !m.contains(yeni)) m.open = false;
+    });
+  });
+  document.addEventListener('click', (e) => { if (!menuler.some((m) => m.contains(e.target as Node))) kapat(); });
+  document.addEventListener('keydown', (e) => {
+    const acik = menuler.find((m) => m.open);
+    if (e.key !== 'Escape' || !acik) return;
+    acik.open = false;
+    acik.querySelector('summary')!.focus();
+  });
+  matchMedia('(min-width: 961px)').addEventListener('change', () => kapat());
+</script>

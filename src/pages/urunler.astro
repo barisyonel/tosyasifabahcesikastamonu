@@ -1,0 +1,142 @@
+---
+import Sayfa from '../layouts/Sayfa.astro';
+import Urun from '../components/Urun.astro';
+import { gruplar, urunler } from '../urunler';
+import { isletme } from '../isletme';
+const turler = [...new Map(urunler.map((u) => [u.tur, u.grup]))].map(([ad, grup]) => ({ ad, grup, adet: urunler.filter((u) => u.tur === ad).length }));
+---
+<Sayfa baslik="Ürünler | Tosya Şifa Bahçesi" aciklama="Kurutulmuş bitkiler, bitki çayları, sabit ve uçucu yağlar, el yapımı sabunlar, sirkeler, pekmezler ve tütsüler. Güncel fiyat ve stok online mağazada.">
+  <section class="sayfa-bas">
+    <h1>Ürünler</h1>
+    <p>Dükkânımızdan bir seçki. Bir ürüne tıklayınca fiyatı, stoğu ve gerçek fotoğrafları Shopier mağazamızda açılır.</p>
+  </section>
+
+  <div class="katalog">
+    <aside class="suzgec" data-suzgec aria-label="Ürünleri filtrele">
+      <label class="ara" hidden><span>Ürün ara</span><input type="search" placeholder="Örneğin lavanta" autocomplete="off" maxlength="60" /></label>
+      <nav class="suz-grup" aria-label="Kategoriler">
+        <h2>Kategoriler</h2>
+        <a href="#liste" data-grup="">Tümü <span>{urunler.length}</span></a>
+        {gruplar.map((g) => <a href={`#${g.id}`} data-grup={g.id}>{g.kisa} <span>{urunler.filter((u) => u.grup === g.id).length}</span></a>)}
+      </nav>
+      <fieldset class="suz-tur" data-turler hidden>
+        <legend>Tür</legend>
+        <div>{turler.map((t) => <label data-g={t.grup}><input type="checkbox" value={t.ad} />{t.ad}<span>{t.adet}</span></label>)}</div>
+      </fieldset>
+    </aside>
+
+    <div class="vitrin" id="liste" data-vitrin>
+      <div class="sonuc"><p role="status" data-durum>{urunler.length} ürün</p><button type="button" data-temizle hidden>Filtreleri temizle</button></div>
+      {gruplar.map((g) => (
+        <section class="vitrin-grup" id={g.id}>
+          <div class="vitrin-grup-bas"><h2>{g.ad}</h2><p>{g.metin}</p></div>
+          <ul class="urunler">{urunler.filter((u) => u.grup === g.id).map((u) => <Urun u={u} sizes="(max-width: 860px) 46vw, (max-width: 1100px) 32vw, 22vw" />)}</ul>
+          <p class="ayrica" data-ek><strong>Dükkânda ayrıca:</strong> {g.ayrica}.</p>
+        </section>
+      ))}
+      <div class="bos" data-bos hidden>
+        <h2>Bu aramaya uyan ürün yok</h2>
+        <p>Burada yalnızca bir seçki var. Shopier'de arayın ya da bize sorun.</p>
+        <div class="dugmeler">
+          <button class="dugme" type="button" data-temizle>Filtreleri temizle</button>
+          <a class="dugme cizgili" href={isletme.magaza} target="_blank" rel="noopener noreferrer">Shopier'e git</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="gorsel-not">Ürün görselleri, gerçek fotoğraflar örnek alınarak yapay zekâ ile hazırlandı. Etiket ve ambalajda küçük farklar olabilir.</p>
+
+  <section class="danis">
+    <div>
+      <h2>Aradığınızı göremediniz mi?</h2>
+      <p>Bakır tas, taş baskı örtü ve peştemal gibi ürünler dönem dönem geliyor. O an elimizde ne olduğunu sorun.</p>
+      <div class="dugmeler">
+        <a class="dugme" href={isletme.telefonLink}>{isletme.telefon} numarasını ara</a>
+        <a class="dugme cizgili" href={isletme.magaza} target="_blank" rel="noopener noreferrer">Tüm ürünler Shopier'de</a>
+      </div>
+    </div>
+  </section>
+</Sayfa>
+<script>
+  // JS yoksa kategoriler sayfa içi bağlantı olarak çalışır; arama ve tür filtresi görünmez.
+  const suz = document.querySelector<HTMLElement>('[data-suzgec]')!;
+  const vitrin = document.querySelector<HTMLElement>('[data-vitrin]')!;
+  const durum = vitrin.querySelector<HTMLElement>('[data-durum]')!;
+  const bos = vitrin.querySelector<HTMLElement>('[data-bos]')!;
+  const temizleDugme = vitrin.querySelector<HTMLElement>('.sonuc [data-temizle]')!;
+  const kutu = suz.querySelector<HTMLLabelElement>('.ara')!;
+  const girdi = kutu.querySelector('input')!;
+  const turAlani = suz.querySelector<HTMLElement>('[data-turler]')!;
+  const turler = [...turAlani.querySelectorAll<HTMLInputElement>('input')];
+  const baglar = [...suz.querySelectorAll<HTMLAnchorElement>('[data-grup]')];
+  const bolumler = [...vitrin.querySelectorAll<HTMLElement>('.vitrin-grup')];
+  const sade = (s: string) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let grup = '';
+  kutu.hidden = false;
+
+  const uygula = () => {
+    const kelimeler = sade(girdi.value).split(/\s+/).filter(Boolean);
+    const secili = turler.filter((t) => t.checked).map((t) => t.value);
+    const dar = kelimeler.length > 0 || secili.length > 0;
+    let toplam = 0;
+    for (const b of bolumler) {
+      let n = 0;
+      for (const li of b.querySelectorAll<HTMLElement>('.urun')) {
+        const metin = sade(`${li.dataset.ad} ${li.dataset.tur}`);
+        li.hidden = !((!grup || b.id === grup) && (!secili.length || secili.includes(li.dataset.tur!)) && kelimeler.every((k) => metin.includes(k)));
+        if (!li.hidden) n++;
+      }
+      b.hidden = n === 0;
+      b.querySelector<HTMLElement>('[data-ek]')!.hidden = dar;
+      toplam += n;
+    }
+    bos.hidden = toplam > 0;
+    temizleDugme.hidden = !(dar || grup) || toplam === 0;
+    durum.textContent = `${toplam} ürün`;
+  };
+  // Kategori ve tür değişince liste yumuşak geçer; yazarken geçiş yok
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)');
+  const gecisle = (is: () => void) => { if (sakin.matches || !document.startViewTransition) is(); else document.startViewTransition(is); };
+  // Liste ekranın yukarısında kaldıysa başına dön
+  const basaDon = () => { if (vitrin.getBoundingClientRect().top < 0) vitrin.scrollIntoView({ behavior: 'instant' }); };
+  // Mobilde kategori sırası yatay kayar; seçili olan görünür kalsın
+  const ortala = () => {
+    const a = baglar.find((x) => x.dataset.grup === grup)!;
+    a.parentElement!.scrollLeft += a.getBoundingClientRect().left - 20;
+  };
+  const grupSec = (id: string) => {
+    grup = bolumler.some((b) => b.id === id) ? id : '';
+    baglar.forEach((a) => (a.dataset.grup === grup ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    turler.forEach((t) => { t.checked = false; t.closest('label')!.hidden = t.closest('label')!.dataset.g !== grup; });
+    turAlani.hidden = !grup;
+    ortala();
+    uygula();
+  };
+  baglar.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    gecisle(() => {
+      girdi.value = '';
+      grupSec(a.dataset.grup!);
+      history.replaceState(null, '', a.dataset.grup ? a.hash : location.pathname);
+      basaDon();
+    });
+  }));
+  turler.forEach((t) => t.addEventListener('change', () => gecisle(() => { uygula(); basaDon(); })));
+  girdi.addEventListener('input', () => { uygula(); basaDon(); });
+  document.querySelectorAll('[data-temizle]').forEach((d) => d.addEventListener('click', () => {
+    girdi.value = '';
+    grupSec('');
+    history.replaceState(null, '', location.pathname);
+    basaDon();
+    baglar[0].focus({ preventScroll: true });
+  }));
+  // Menüden, ana sayfadan ya da geri tuşuyla gelen #kategori
+  const adresten = () => {
+    girdi.value = '';
+    grupSec(location.hash.slice(1));
+    if (grup) requestAnimationFrame(() => suz.scrollIntoView({ behavior: 'instant' }));
+  };
+  addEventListener('hashchange', adresten);
+  adresten();
+  document.fonts.ready.then(ortala);
+</script>
